@@ -67,3 +67,11 @@ The owner supplies a Google Workspace/Calendar connection, a Twilio account and 
 - HHS business associates: https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/business-associates/index.html
 - Twilio A2P registration: https://www.twilio.com/docs/messaging/compliance/a2p-10dlc
 - Twilio messaging policy: https://www.twilio.com/en-us/legal/messaging-policy
+
+## Decisions required before live integration
+
+- Appointment intake: the owner explicitly links or enters an appointment, contact and consent record. Unmatched or personal calendar events block availability but never trigger a text. Do not ingest calendar titles or descriptions into messages, prompts, logs or analytics.
+- Opt-out: STOP suppresses every outbound text except the allowed opt-out confirmation. A later YES confirms a visit only when the number is not suppressed; it never silently resubscribes. Configure Twilio keyword handling and test STOP followed by YES.
+- Reply correlation: match an inbound reply to one unexpired prompt and one appointment. Multiple possible matches, late YES, and expired slot choices go to review. A slot proposal has an explicit expiry; release holds on expiry or appointment change.
+- Rescheduling policy: the owner sets a minimum-notice cutoff, business hours, booking horizon, service duration and buffers. Requests outside policy go to review without moving the appointment.
+- Owner review: alert the owner, provide a reply and resolution path, and define a timeout for unanswered items. A holding reply says the inbox is not monitored in real time and directs emergencies to emergency services. No medical triage is automated.
