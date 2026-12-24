@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f3">
+  <meta name="description" content="A fictional-data preview of a text receptionist for independent practices.">
+  <title>Welcome Desk — Practice preview</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>welcomedesk<small>Practice workspace</small></span></div>
+      <nav class="side-nav" aria-label="Sections">
+        <button class="nav-item active" data-view="overview" aria-current="page"><span aria-hidden="true">▦</span> Overview</button>
+        <button class="nav-item" data-view="appointments"><span aria-hidden="true">▤</span> Appointments</button>
+        <button class="nav-item" data-view="inbox"><span aria-hidden="true">◌</span> Inbox <span id="inbox-count" class="nav-count">2</span></button>
+        <button class="nav-item" data-view="review"><span aria-hidden="true">◇</span> Needs review <span id="review-count" class="nav-count coral">1</span></button>
+        <button class="nav-item" data-view="settings"><span aria-hidden="true">⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="demo-label"><span class="status-dot"></span> Interactive demo</div>
+        <p>Fictional clients and appointments. No texts or calendar updates leave this page.</p>
+        <div class="profile"><span class="avatar owner-avatar">MC</span><span><strong>Maya Chen</strong><small>Willow Studio</small></span><span class="profile-more" aria-hidden="true">•••</span></div>
+      </div>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-button menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Willow Studio <span>/</span> <strong id="breadcrumb-view">Overview</strong></div>
+        <div class="top-actions"><span class="connection"><span class="status-dot"></span> Demo workspace</span><button id="help-button" class="icon-button" aria-label="About this preview">?</button></div>
+      </header>
+      <main id="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="help-dialog" class="dialog">
+    <div class="dialog-head"><h2>About this preview</h2><button id="close-help" class="icon-button" aria-label="Close">×</button></div>
+    <p>Welcome Desk helps a solo practice confirm visits and offer available times by text. This preview uses fictional data and simulates every message and calendar change in your browser.</p>
+    <p>Try <strong>Simulate client reply</strong> on the overview or open the Inbox. Provider connections and live sending are outside this preview.</p>
+    <button id="dialog-done" class="button primary">Got it</button>
+  </dialog>
+</body>
+</html>
