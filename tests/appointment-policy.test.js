@@ -39,7 +39,9 @@ test('reply parser recognizes control words before scheduling intent', () => {
   assert.equal(parseReply('Please do not text me'), 'opt_out');
   for (const text of ['OPT OUT', 'opt-out', 'STOP ALL', 'please stop',
     'Please stop texting me', 'STOP, thanks', 'unsubscribe me',
-    'stop these messages', 'no more texts', 'dont text me']) {
+    'stop these messages', 'no more texts', 'dont text me',
+    "Don't send me any more texts", 'Please do not send me messages',
+    'Stop reminding me', 'Stop the reminders']) {
     assert.equal(parseReply(text), 'opt_out', text);
   }
   assert.equal(parseReply('I need to cancel my appointment'), 'cancel_request');
