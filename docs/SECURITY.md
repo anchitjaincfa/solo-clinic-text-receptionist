@@ -1,4 +1,4 @@
-# Security and privacy design
+# Welcome Desk security and privacy design
 
 This is a design checklist for a narrow appointment messaging product. It is not a claim that the product is ready for regulated clinical data. The pilot uses synthetic data until a practice's privacy obligations, vendor agreements and messaging registration have been reviewed.
 
