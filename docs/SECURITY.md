@@ -26,8 +26,8 @@ An appointment reminder can still reveal an association with a practice. The pra
 - Capture affirmative SMS consent at booking before any automated text. Record immutable grant evidence with the exact phone fingerprint, disclosure version, time, source, practice and client. A prechecked box is not accepted. Changing a phone number invalidates the old grant for the new number and requires fresh consent.
 - Separate automated appointment texts from marketing. Consent for this product never authorizes promotional messages.
 - Check consent and the suppression list at enqueue and immediately before dispatch. If revoked between those points, cancel the job. Preserve suppression independently of client deletion under the approved retention policy.
-- Process STOP, UNSUBSCRIBE, CANCEL, END and QUIT as opt-out even when another intent is present. CANCEL also raises an urgent appointment exception; it does not silently cancel the calendar event. Explicit natural-language opt-out such as “don't text me” suspends sends pending review. Define a verified START/UNSTOP path before re-enabling a suppressed number; do not treat a keyword alone as a new consent grant.
-- Respond to HELP with a fixed support message. Provide the owner a way to correct a phone number and remove a client.
+- After trimming and normalizing case and punctuation, treat a message consisting only of a provider opt-out keyword (including STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, REVOKE and OPTOUT, subject to current Twilio defaults) as opt-out. CANCEL also raises an urgent appointment exception; it does not silently cancel the calendar event. Longer messages such as “end of the day works” are screened for explicit opt-out intent rather than matched by substring. Explicit natural-language opt-out such as “don't text me” suspends sends pending review. Define a verified START/UNSTOP path before re-enabling a suppressed number; do not treat a keyword alone as a new consent grant.
+- Coordinate Twilio-managed automatic STOP/HELP responses with the app so each request gets at most one response. HELP may receive a fixed support response even when the number is suppressed; no appointment or marketing text may be sent. Provide the owner a way to correct a phone number and remove a client.
 - Keep grant, revoke and suppression evidence as immutable events for the approved period.
 
 The production launch gate includes review of applicable US texting rules, Twilio registration, privacy notices and practice-specific obligations by qualified counsel or the practice's compliance owner.
@@ -60,7 +60,7 @@ Define and implement a retention schedule before onboarding real clients. The ow
 2. An unsigned or invalid Twilio callback has no side effects.
 3. Duplicate webhooks, cron invocations and provider retries produce one logical transition.
 4. Consent revoked before dispatch blocks SMS; STOP blocks all future sends.
-5. Unknown numbers and ambiguous replies reveal no appointment information.
+5. Unknown numbers, shared numbers, overlapping conversations and ambiguous replies reveal no appointment information.
 6. Calendar conflict, stale ETag, expired offer or provider failure never produces a success text.
 7. Calendar event notes and health text never appear in outbound SMS, analytics or ordinary logs. Raw client text may reach the approved interpreter; minimize it and prohibit model telemetry.
 8. Secrets are absent from browser bundles, preview responses, commits and error traces.
