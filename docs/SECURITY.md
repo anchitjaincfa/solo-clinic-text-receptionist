@@ -4,7 +4,7 @@ This is a design checklist for a narrow appointment messaging product. It is not
 
 ## Data boundary
 
-The service needs a client's phone number, minimal name, appointment start/end, consent evidence and message status. Do not import treatment type, diagnosis, symptoms, notes, insurance information or full calendar descriptions. The owner links a selected calendar event to an opted-in client through the dashboard; the app stores the exact event/instance ID and writes a private extended property. Unknown, copied, recurring or mismatched events are ignored until explicitly linked. SMS templates mention only the practice name, date and time. Owner dashboard views are tenant scoped and avoid exposing raw provider credentials.
+The service needs a client's phone number, minimal name, appointment start/end, consent evidence and message status. Do not import treatment type, diagnosis, symptoms, notes, insurance information or full calendar descriptions. The owner links a selected calendar event to an opted-in client through the dashboard; the app stores the exact event/instance ID and writes a private extended property. Unknown, copied, recurring or mismatched events are never messaged; the dashboard lists them as unlinked for owner action. SMS templates mention only the practice name, date and time. Owner dashboard views are tenant scoped and avoid exposing raw provider credentials.
 
 An appointment reminder can still reveal an association with a practice. The practice must approve the exact template and consent language for its context. Clinical practices require a separate privacy and legal review, including whether vendor agreements are needed, before live use.
 
@@ -59,7 +59,7 @@ Define and implement a retention schedule before onboarding real clients. The ow
 1. Tenant A cannot read or mutate Tenant B's records, including by guessed IDs.
 2. An unsigned or invalid Twilio callback has no side effects.
 3. Duplicate webhooks, cron invocations and provider retries produce one logical transition.
-4. Consent revoked before dispatch blocks SMS; STOP blocks all future sends.
+4. Consent revoked before dispatch blocks SMS; STOP blocks future appointment sends, except a fixed HELP reply and the provider's opt-out confirmation.
 5. Unknown numbers, shared numbers, overlapping conversations and ambiguous replies reveal no appointment information.
 6. Calendar conflict, stale ETag, expired offer or provider failure never produces a success text.
 7. Calendar event notes and health text never appear in outbound SMS, analytics or ordinary logs. Raw client text may reach the approved interpreter; minimize it and prohibit model telemetry.
