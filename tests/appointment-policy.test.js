@@ -37,6 +37,13 @@ test('reply parser recognizes control words before scheduling intent', () => {
   assert.equal(parseReply('Stop!'), 'opt_out');
   assert.equal(parseReply('stop texting me'), 'opt_out');
   assert.equal(parseReply('Please do not text me'), 'opt_out');
+  for (const text of ['OPT OUT', 'opt-out', 'STOP ALL', 'please stop',
+    'Please stop texting me', 'STOP, thanks', 'unsubscribe me',
+    'stop these messages', 'no more texts', 'dont text me']) {
+    assert.equal(parseReply(text), 'opt_out', text);
+  }
+  assert.equal(parseReply('I need to cancel my appointment'), 'cancel_request');
+  assert.equal(parseReply('CANCEL'), 'opt_out');
   assert.equal(parseReply('YES'), 'confirm');
   assert.equal(parseReply('Yes!'), 'confirm');
   assert.equal(parseReply('Can we move to Friday?'), 'reschedule');
@@ -79,6 +86,10 @@ test('available slots exclude buffered conflicts and honor offsets', () => {
     durationMinutes: 30, bufferMinutes: 15
   });
   assert.deepEqual(result, [slots[0], slots[2]]);
+  assert.deepEqual(filterAvailableSlots({
+    slots: [slots[0]], busy: [{ start: '2026-03-08T16:00:00Z', end: '2026-03-08T16:00:00Z' }],
+    now: '2026-03-08T14:00:00Z', durationMinutes: 30
+  }), [slots[0]]);
 });
 
 test('available slots respect notice, horizon, and duration', () => {
