@@ -22,6 +22,8 @@ test('reminder sends only inside lead window with recorded consent', () => {
   assert.equal(sendEligibility({ ...base, alreadySent: true }).reason, 'already_sent');
   assert.equal(sendEligibility({ ...base, now: '2026-03-06T21:00:00Z' }).reason, 'too_early');
   assert.equal(sendEligibility({ ...base, status: 'cancelled' }).reason, 'not_scheduled');
+  assert.equal(sendEligibility({ ...base, timeZone: undefined }).reason, 'missing_time_zone');
+  assert.throws(() => sendEligibility({ ...base, reminderLeadHours: NaN }), RangeError);
 });
 
 test('send hours use clinic local time across DST boundaries', () => {
@@ -32,8 +34,13 @@ test('send hours use clinic local time across DST boundaries', () => {
 
 test('reply parser recognizes control words before scheduling intent', () => {
   assert.equal(parseReply(' STOP '), 'opt_out');
+  assert.equal(parseReply('Stop!'), 'opt_out');
+  assert.equal(parseReply('stop texting me'), 'opt_out');
+  assert.equal(parseReply('Please do not text me'), 'opt_out');
   assert.equal(parseReply('YES'), 'confirm');
+  assert.equal(parseReply('Yes!'), 'confirm');
   assert.equal(parseReply('Can we move to Friday?'), 'reschedule');
+  assert.equal(parseReply('I can’t make it'), 'reschedule');
   assert.equal(parseReply('HELP'), 'help');
   assert.equal(parseReply('The address?'), 'unknown');
 });
@@ -62,14 +69,14 @@ test('reschedule cutoff is inclusive and rejects inactive visits', () => {
 
 test('available slots exclude buffered conflicts and honor offsets', () => {
   const slots = [
-    { start: '2026-03-08T09:00:00-07:00', end: '2026-03-08T10:00:00-07:00' },
+    { start: '2026-03-08T09:00:00-07:00', end: '2026-03-08T09:30:00-07:00' },
     { start: '2026-03-08T10:00:00-07:00', end: '2026-03-08T11:00:00-07:00' },
-    { start: '2026-03-08T11:00:00-07:00', end: '2026-03-08T12:00:00-07:00' }
+    { start: '2026-03-08T11:30:00-07:00', end: '2026-03-08T12:00:00-07:00' }
   ];
   const busy = [{ start: '2026-03-08T17:00:00Z', end: '2026-03-08T18:00:00Z' }];
   const result = filterAvailableSlots({
     slots, busy, now: '2026-03-08T14:00:00Z',
-    durationMinutes: 60, bufferMinutes: 15
+    durationMinutes: 30, bufferMinutes: 15
   });
   assert.deepEqual(result, [slots[0], slots[2]]);
 });
@@ -88,4 +95,5 @@ test('available slots respect notice, horizon, and duration', () => {
 
 test('reject naive timestamps to avoid ambiguous calendar math', () => {
   assert.throws(() => rescheduleEligibility({ appointmentStart: '2026-03-08T20:00:00', now: '2026-03-08T10:00:00Z' }), RangeError);
+  assert.throws(() => rescheduleEligibility({ appointmentStart: '2026-02-30T20:00:00Z', now: '2026-02-28T10:00:00Z' }), RangeError);
 });
