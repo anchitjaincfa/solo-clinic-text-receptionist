@@ -1,4 +1,4 @@
-# Cedar build plan
+# Welcome Desk build plan
 
 Source: IdeaBrowser email, "A text receptionist for solo clinics (Shipmas Day 11)", 2026-12-24. Product interpretation: a consent-first SMS receptionist that confirms and reschedules appointments against the owner's existing Google Calendar. The first customer is a solo cash-pay massage or esthetics practice with one owner, one calendar and one texting number.
 
