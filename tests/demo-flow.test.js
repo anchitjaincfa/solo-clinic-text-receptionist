@@ -72,3 +72,27 @@ test('STOP preserves appointment status and repeated STOP sends no second acknow
   run("simulateReply('STOP')");
   assert.equal(run('thread(1).messages.length'), messageCount + 1);
 });
+
+test('repeated unclear replies can be handled and the review card quotes the client', () => {
+  const run = demo();
+  run("activeThread=3; simulateReply('Friday')");
+  run("currentView='review'; render()");
+  const card = run("document.getElementById('main-content').innerHTML");
+  assert.match(card, /“Friday”/);
+  assert.doesNotMatch(card, /“Here are open demo times/);
+  run("simulateReply('<img src=x>'); simulateReply('maybe')");
+  run('markHandled(3)');
+  assert.equal(run("appointment(3).status"), 'awaiting');
+  assert.equal(run("appointment(3).previousStatus"), undefined);
+});
+
+test('a slot taken after an offer is rejected when another client selects it', () => {
+  const run = demo();
+  run("activeThread=2; simulateReply('Friday'); activeThread=4; simulateReply('Friday')");
+  run("activeThread=2; simulateReply('1')");
+  run("activeThread=4; simulateReply('1')");
+  assert.equal(run("appointment(4).day"), 'Tomorrow');
+  assert.equal(run("appointment(4).time"), '10:00 AM');
+  assert.equal(run("appointment(4).status"), 'awaiting');
+  assert.equal(run("thread(4).offeredSlots"), null);
+});
